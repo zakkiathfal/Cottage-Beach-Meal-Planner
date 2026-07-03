@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cottage Beach Meal Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ungu:#8A4F7D; --ungu-deep:#6E3E64;
+    --breakfast-bg:#DDEEFF; --breakfast-h:#7DB8FF;
+    --lunch-bg:#E8F8E6; --lunch-h:#79C77A;
+    --dinner-bg:#FFF0D9; --dinner-h:#F4A64A;
+    --groceries:#A8682A; --groceries-bg:#F6EEE2;
+    --biaya-bg:#F6D6D8; --biaya-h:#E38B93;
+    --checklist-bg:#F5F5F5;
+    --pic:#4E7A8A;
+    --ink:#332C2E; --sub:#7A716E; --line:#E7E0D8;
+    --card:#FFFFFF; --page:#FBF7F1;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--page); color:var(--ink);
+    font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:22px 16px 90px;}
+
+  header.hero{
+    background:linear-gradient(135deg, var(--ungu), var(--ungu-deep));
+    border-radius:20px; padding:30px 24px; color:#fff; position:relative; overflow:hidden;
+  }
+  header.hero::after{
+    content:"🏖️"; position:absolute; right:18px; top:14px; font-size:64px; opacity:.18;
+  }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; opacity:.8; margin:0 0 8px;}
+  h1{ font-family:'Poppins',sans-serif; font-weight:800; font-size:clamp(24px,5vw,32px); margin:0 0 6px;}
+  header.hero p{ margin:0; opacity:.9; font-size:13.5px; max-width:60ch;}
+
+  .stat-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:18px;}
+  .stat{ background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.25); border-radius:12px; padding:10px 12px;}
+  .stat .v{ font-family:'JetBrains Mono',monospace; font-weight:600; font-size:17px;}
+  .stat .k{ font-size:11px; opacity:.85; margin-top:2px;}
+
+  nav.tabs{
+    display:flex; gap:6px; margin:20px 0 18px; overflow-x:auto; padding-bottom:2px;
+  }
+  nav.tabs button{
+    background:var(--card); border:1px solid var(--line); color:var(--sub);
+    font-family:'Poppins'; font-weight:600; font-size:13px;
+    padding:10px 15px; border-radius:10px; cursor:pointer; white-space:nowrap;
+  }
+  nav.tabs button.active{ background:var(--ungu); color:#fff; border-color:var(--ungu); }
+
+  section{display:none;} section.active{display:block; animation:fade .2s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);} to{opacity:1;transform:none;}}
+
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; margin-bottom:16px;
+  }
+  .panel h2{
+    font-family:'Poppins'; font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:8px;
+  }
+  .panel .desc{ font-size:12.5px; color:var(--sub); margin:0 0 14px;}
+
+  /* Dashboard */
+  .dash-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;}
+  .dash-card{ border:1px solid var(--line); border-radius:12px; padding:14px; background:#FCFAF6;}
+  .dash-card .num{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:20px; color:var(--ungu);}
+  .dash-card .lbl{ font-size:12px; color:var(--sub); margin-top:2px;}
+  .bar-bg{ height:8px; background:var(--line); border-radius:99px; margin-top:8px; overflow:hidden;}
+  .bar-fill{ height:100%; background:var(--lunch-h); border-radius:99px; transition:width .3s;}
+  .cat-mini{ display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); font-size:13px;}
+  .cat-mini:first-child{border-top:none;}
+  .cat-mini .tag{ display:inline-flex; align-items:center; gap:6px; font-weight:600;}
+  .swatch{ width:10px; height:10px; border-radius:3px; display:inline-block;}
+
+  /* PIC chip / inline input */
+  .pic-wrap{ display:inline-flex; align-items:center; gap:5px; margin-top:6px;}
+  .pic-label{ font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; color:var(--pic); letter-spacing:.04em;}
+  input.pic-input{
+    border:1px solid var(--line); background:#fff; border-radius:7px; padding:4px 8px;
+    font-size:11.5px; font-family:'Inter'; color:var(--pic); width:110px;
+  }
+  input.pic-input::placeholder{ color:#B9C7CC; }
+
+  /* Meal plan cards */
+  .slot{ border-radius:14px; margin-bottom:14px; overflow:hidden; border:1px solid var(--line);}
+  .slot-head{ padding:10px 16px; font-family:'Poppins'; font-weight:700; font-size:14px; display:flex; justify-content:space-between; align-items:center;}
+  .slot.breakfast{background:var(--breakfast-bg);} .slot.breakfast .slot-head{background:var(--breakfast-h); color:#fff;}
+  .slot.lunch{background:var(--lunch-bg);} .slot.lunch .slot-head{background:var(--lunch-h); color:#fff;}
+  .slot.dinner{background:var(--dinner-bg);} .slot.dinner .slot-head{background:var(--dinner-h); color:#fff;}
+  .menu-card{ background:rgba(255,255,255,0.7); margin:8px 12px; border-radius:10px; padding:12px 14px;}
+  .menu-card .top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .menu-card .nm{ font-weight:700; font-size:14.5px;}
+  .menu-card .porsi{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--sub); display:block; margin-top:2px;}
+  .menu-card .actions{ display:flex; gap:6px; align-items:center; flex-shrink:0;}
+  .icon-btn{ border:none; background:rgba(0,0,0,0.06); border-radius:8px; padding:6px 9px; cursor:pointer; font-size:12px;}
+  .link-btn{ text-decoration:none; background:var(--ungu); color:#fff; font-size:11px; font-weight:600; padding:6px 10px; border-radius:8px;}
+  .bahan-tags{ margin-top:9px; display:flex; flex-wrap:wrap; gap:6px;}
+  .tagchip{ background:rgba(0,0,0,0.06); font-size:11px; padding:3px 9px; border-radius:99px;}
+  .del-btn{ border:none; background:none; color:#c0504d; cursor:pointer; font-size:15px; padding:2px 4px;}
+
+  .addform{
+    margin-top:12px; padding:12px; border:1.5px dashed var(--line); border-radius:12px; background:#FCFAF6;
+  }
+  .addform .row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
+  .addform input, .addform select{
+    flex:1 1 120px; padding:9px 10px; border:1px solid var(--line); border-radius:8px;
+    font-family:'Inter'; font-size:13px; background:#fff; color:var(--ink);
+  }
+  .addform button.submit{
+    background:var(--ungu); color:#fff; border:none; padding:9px 16px; border-radius:8px;
+    font-family:'Poppins'; font-weight:600; font-size:12.5px; cursor:pointer;
+  }
+  .addform-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--sub); margin-bottom:6px;}
+
+  /* Groceries table */
+  .toolbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;}
+  .toolbar select{ padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff;}
+  .progress-pill{ margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11.5px; background:var(--checklist-bg); padding:6px 12px; border-radius:99px; color:var(--sub);}
+
+  table.grocery{ width:100%; border-collapse:collapse; font-size:12.8px;}
+  table.grocery th{
+    text-align:left; font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--sub); padding:8px 8px; border-bottom:2px solid var(--line);
+  }
+  table.grocery td{ padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  table.grocery tr.checked td{ opacity:.42; text-decoration:line-through;}
+  table.grocery tr.checked td.nochk{ text-decoration:none;}
+  .kat-chip{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 8px; border-radius:99px; white-space:nowrap;}
+  .harga-cell{ font-family:'JetBrains Mono',monospace; font-weight:600;}
+  .chk{ width:18px; height:18px; accent-color:var(--ungu); cursor:pointer;}
+
+  /* Biaya */
+  .cost-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-radius:10px; background:var(--biaya-bg); margin-bottom:8px;}
+  .cost-row .k{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:13.5px;}
+  .cost-row .v{ font-family:'JetBrains Mono',monospace; font-weight:700;}
+  .cost-total{ display:flex; justify-content:space-between; align-items:center; padding:18px; border-radius:14px; margin-top:10px; background:var(--ungu); color:#fff;}
+  .cost-total .k{ font-family:'Poppins'; font-size:15px;}
+  .cost-total .v{ font-family:'JetBrains Mono',monospace; font-size:21px; font-weight:800;}
+  .per-orang{ text-align:right; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--sub); margin-top:6px;}
+  .formula-note{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--sub); margin-top:2px;}
+
+  /* Timeline */
+  .tl-block{ border-radius:14px; overflow:hidden; margin-bottom:14px; border:1px solid var(--line);}
+  .tl-head{ padding:10px 16px; font-family:'Poppins'; font-weight:700; font-size:13.5px; display:flex; justify-content:space-between;}
+  .tl-h1 .tl-head{ background:var(--breakfast-bg);}
+  .tl-pagi .tl-head{ background:var(--breakfast-bg);}
+  .tl-siang .tl-head{ background:var(--lunch-bg);}
+  .tl-malam .tl-head{ background:var(--dinner-bg);}
+  .tl-item{ display:flex; align-items:center; gap:10px; padding:9px 16px; border-top:1px solid var(--line); flex-wrap:wrap;}
+  .tl-item label{ font-size:13.5px;}
+  .tl-item.checked label{ text-decoration:line-through; color:var(--sub);}
+
+  /* Rekap PIC */
+  .pic-card{ border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; background:#FCFAF6;}
+  .pic-card .pic-name{ font-family:'Poppins'; font-weight:700; font-size:15px; color:var(--pic); display:flex; align-items:center; gap:8px;}
+  .pic-card .pic-sub{ font-size:11.5px; color:var(--sub); margin-top:2px;}
+  .pic-section-title{ font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--sub); margin:10px 0 4px;}
+  .pic-list-item{ font-size:13px; padding:5px 0; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px;}
+  .pic-list-item:first-child{ border-top:none;}
+  .pic-list-item .done{ color:var(--lunch-h); font-weight:600; font-size:11px;}
+  .pic-list-item .pending{ color:var(--dinner-h); font-weight:600; font-size:11px;}
+
+  .empty{ font-size:12.5px; color:var(--sub); padding:10px 4px;}
+  footer{ text-align:center; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--sub); margin-top:20px; opacity:.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Cottage Trip · Tepi Pantai</p>
+    <h1>🏖️ Cottage Beach Meal Planner</h1>
+    <p>Meal plan, master bahan gabungan, belanja per toko, estimasi biaya otomatis, timeline persiapan, dan PIC untuk tiap tugas — untuk 7 orang.</p>
+    <div class="stat-row" id="statRow"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="mealplan">🍳 Meal Plan</button>
+    <button class="tab-btn" data-tab="groceries">🛒 Bahan Belanja</button>
+    <button class="tab-btn" data-tab="bytoko">🏪 Per Toko</button>
+    <button class="tab-btn" data-tab="biaya">💰 Estimasi Biaya</button>
+    <button class="tab-btn" data-tab="timeline">📅 Timeline</button>
+    <button class="tab-btn" data-tab="rekap">🧑‍🤝‍🧑 Rekap PIC</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="active">
+    <div class="panel">
+      <h2>Ringkasan cepat</h2>
+      <p class="desc">Progress belanja &amp; persiapan, diperbarui otomatis.</p>
+      <div class="dash-grid" id="dashGrid"></div>
+    </div>
+    <div class="panel">
+      <h2>💰 Biaya per kategori</h2>
+      <p class="desc">Dihitung otomatis dari daftar bahan (=SUM per kategori).</p>
+      <div id="dashCats"></div>
+    </div>
+  </section>
+
+  <!-- MEAL PLAN -->
+  <section id="mealplan">
+    <div id="mealSlots"></div>
+    <div class="panel">
+      <div class="addform-label">+ Tambah menu baru</div>
+      <div class="addform">
+        <div class="row">
+          <select id="mp-session">
+            <option value="breakfast">Breakfast</option>
+            <option value="lunch">Lunch</option>
+            <option value="dinner">Dinner</option>
+          </select>
+          <input id="mp-nama" placeholder="Nama menu">
+          <input id="mp-porsi" placeholder="Porsi (mis. 7)" style="max-width:100px;">
+        </div>
+        <div class="row">
+          <input id="mp-link" placeholder="Link resep (IG/YouTube)">
+          <input id="mp-bahan" placeholder="Bahan utama, pisahkan koma">
+          <input id="mp-pic" placeholder="PIC masak (nama)">
+        </div>
+        <button class="submit" onclick="addMenu()">Tambah Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GROCERIES -->
+  <section id="groceries">
+    <div class="panel">
+      <h2 style="color:var(--groceries)">🛒 Master Groceries (bahan sudah digabung)</h2>
+      <p class="desc">Bahan yang dipakai di beberapa menu otomatis muncul di kolom "Dipakai untuk". Ketik nama di kolom PIC untuk menandai siapa yang beli.</p>
+      <div class="toolbar">
+        <select id="filterKategoriG"><option value="all">Semua kategori</option></select>
+        <select id="filterTokoG"><option value="all">Semua toko</option></select>
+        <span class="progress-pill" id="progGrocery">0/0 dibeli</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="grocery">
+          <thead><tr>
+            <th></th><th>Bahan</th><th>Total</th><th>Kemasan</th><th>Kategori</th><th>Untuk</th><th>Harga</th><th>Toko</th><th>PIC Beli</th>
+          </tr></thead>
+          <tbody id="groceryBody"></tbody>
+        </table>
+      </div>
+      <div class="addform" style="margin-top:14px;">
+        <div class="addform-label">+ Tambah bahan baru</div>
+        <div class="row">
+          <input id="g-nama" placeholder="Nama bahan">
+          <input id="g-total" placeholder="Total (mis. 1 kg)">
+          <input id="g-kemasan" placeholder="Kemasan (mis. 2 pack)">
+        </div>
+        <div class="row">
+          <select id="g-kategori">
+            <option>Protein Hewani</option><option>Sayuran</option><option>Saus & Bumbu</option>
+            <option>Roti</option><option>Frozen</option><option>Dairy</option><option>Bahan Pokok</option>
+          </select>
+          <input id="g-untuk" placeholder="Dipakai untuk menu apa">
+          <input id="g-harga" placeholder="Harga (angka)" style="max-width:120px;">
+          <select id="g-toko"><option>Pasar</option><option>Indomaret</option><option>Superindo</option></select>
+          <input id="g-pic" placeholder="PIC beli (nama)">
+        </div>
+        <button class="submit" onclick="addBahan()">Tambah Bahan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PER TOKO -->
+  <section id="bytoko">
+    <div class="panel">
+      <h2>🏪 Belanja berdasarkan toko</h2>
+      <p class="desc">Checklist dan PIC sinkron dengan tab Bahan Belanja.</p>
+      <div class="toolbar">
+        <select id="filterTokoOnly"><option value="all">Semua toko</option></select>
+      </div>
+      <div id="tokoGroups"></div>
+    </div>
+  </section>
+
+  <!-- BIAYA -->
+  <section id="biaya">
+    <div class="panel">
+      <h2 style="color:var(--groceries)">💰 Estimasi Biaya</h2>
+      <p class="desc">Total per kategori dihitung otomatis (rumus SUM) dari daftar bahan, ditambah biaya manual jika ada.</p>
+      <div id="costList"></div>
+      <div class="cost-total">
+        <span class="k">Total Estimasi</span>
+        <span class="v" id="costTotal">Rp0</span>
+      </div>
+      <div class="per-orang" id="costPerOrang"></div>
+      <div class="addform" style="margin-top:14px;">
+        <div class="addform-label">+ Tambah biaya manual (mis. sewa alat, bensin)</div>
+        <div class="row">
+          <input id="c-nama" placeholder="Nama biaya">
+          <input id="c-harga" placeholder="Jumlah (angka)" style="max-width:140px;">
+          <input id="c-pic" placeholder="PIC penanggung jawab">
+        </div>
+        <button class="submit" onclick="addManualCost()">Tambah Biaya</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="timeline">
+    <div class="tl-block tl-h1">
+      <div class="tl-head"><span>H-1 · Persiapan</span></div>
+      <div id="tlH1"></div>
+      <div class="addform" style="margin:10px;">
+        <div class="row">
+          <input id="tl-h1-input" placeholder="Tambah tugas H-1...">
+          <input id="tl-h1-pic" placeholder="PIC" style="max-width:110px;">
+        </div>
+        <button class="submit" onclick="addTask('h1')">Tambah</button>
+      </div>
+    </div>
+    <div class="tl-block tl-pagi">
+      <div class="tl-head"><span>Hari H · 07.00 Pagi</span></div>
+      <div id="tlPagi"></div>
+      <div class="addform" style="margin:10px;">
+        <div class="row">
+          <input id="tl-pagi-input" placeholder="Tambah tugas pagi...">
+          <input id="tl-pagi-pic" placeholder="PIC" style="max-width:110px;">
+        </div>
+        <button class="submit" onclick="addTask('pagi')">Tambah</button>
+      </div>
+    </div>
+    <div class="tl-block tl-siang">
+      <div class="tl-head"><span>Hari H · Siang</span></div>
+      <div id="tlSiang"></div>
+      <div class="addform" style="margin:10px;">
+        <div class="row">
+          <input id="tl-siang-input" placeholder="Tambah tugas siang...">
+          <input id="tl-siang-pic" placeholder="PIC" style="max-width:110px;">
+        </div>
+        <button class="submit" onclick="addTask('siang')">Tambah</button>
+      </div>
+    </div>
+    <div class="tl-block tl-malam">
+      <div class="tl-head"><span>Hari H · Malam</span></div>
+      <div id="tlMalam"></div>
+      <div class="addform" style="margin:10px;">
+        <div class="row">
+          <input id="tl-malam-input" placeholder="Tambah tugas malam...">
+          <input id="tl-malam-pic" placeholder="PIC" style="max-width:110px;">
+        </div>
+        <button class="submit" onclick="addTask('malam')">Tambah</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REKAP PIC -->
+  <section id="rekap">
+    <div class="panel">
+      <h2>🧑‍🤝‍🧑 Rekap per PIC</h2>
+      <p class="desc">Semua tugas masak, belanja, biaya, dan persiapan dikelompokkan per orang. Diisi otomatis dari kolom PIC di section lain.</p>
+      <div id="rekapWrap"></div>
+    </div>
+  </section>
+
+  <footer>dibuat untuk liburan cottage tepi pantai · 7 orang · data tersimpan bersama (shared)</footer>
+</div>
+
+<script>
+const KAT_META = {
+  "Protein Hewani": {color:"#F3D3CE", text:"#B5482F", icon:"🥩"},
+  "Sayuran": {color:"#DCEEDA", text:"#3F8352", icon:"🥬"},
+  "Saus & Bumbu": {color:"#FBEBC4", text:"#9A7414", icon:"🧂"},
+  "Roti": {color:"#EADFF3", text:"#7A4EA8", icon:"🍞"},
+  "Frozen": {color:"#D8E7FA", text:"#2F6FB0", icon:"❄️"},
+  "Dairy": {color:"#FBE4EC", text:"#B04E77", icon:"🧀"},
+  "Bahan Pokok": {color:"#E9DFC9", text:"#8A682A", icon:"🌾"}
+};
+const SESSION_LABEL = {breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner"};
+const TANPA_PIC = "Belum ditentukan";
+
+function seedState(){
+  return {
+    menus: [
+      {id:"m1", session:"breakfast", nama:"Chickuro Ala-ala", porsi:7, link:"https://www.instagram.com/reel/DaR5U7_xmzL/?igsh=MWEwNzhsNDF2N3Y5Mw==", bahan:["Ayam Fillet","Tepung","Telur","Saus","Mayonnaise"], done:false, pic:""},
+      {id:"m2", session:"lunch", nama:"Mie Laut Pedas", porsi:7, link:"https://youtube.com/shorts/bS4Q4eooe7g?si=MQuYrC1gzo360tMv", bahan:["Mie Instan","Seafood Mix","Bawang Putih","Saus Sambal"], done:false, pic:""},
+      {id:"m3", session:"lunch", nama:"Kebab Ayam Praktis", porsi:7, link:"https://youtube.com/shorts/zyZC2Fur7AI?si=HZGQf2N9YliBHn5N", bahan:["Ayam Fillet","Tortilla","Selada","Timun","Mayonnaise"], done:false, pic:""},
+      {id:"m4", session:"dinner", nama:"Grill Beef Slice + Sosis", porsi:7, link:"https://www.instagram.com/reel/DSTpPu3k5aX/?igsh=MXVteGQ2ZGR0aHBiMQ==", bahan:["Beef Slice","Sosis","Bawang Bombay","Saus BBQ","Kecap Manis","Saus Tiram","Wijen"], done:false, pic:""},
+      {id:"m5", session:"dinner", nama:"Burger Beef Slice", porsi:7, link:"https://www.instagram.com/p/DaKaGtVk-u2/?igsh=MnBjdXJicjFzM2hq", bahan:["Beef Slice","Burger Bun","Keju Slice","Selada","Tomat","Mayonnaise"], done:false, pic:""},
+    ],
+    groceries: [
+      {id:"beef", nama:"Beef Slice", total:"±1,5 kg", kemasan:"3 x 500 gr", kategori:"Protein Hewani", untuk:"Grill + Burger", harga:210000, toko:"Superindo", checked:false, pic:""},
+      {id:"ayam", nama:"Dada Ayam Fillet", total:"±1,3 kg", kemasan:"2 pack", kategori:"Protein Hewani", untuk:"Chickuro + Kebab", harga:55000, toko:"Superindo", checked:false, pic:""},
+      {id:"seafood", nama:"Seafood Mix", total:"1 kg", kemasan:"1 pack (frozen)", kategori:"Protein Hewani", untuk:"Mie Laut", harga:85000, toko:"Superindo", checked:false, pic:""},
+      {id:"sosis", nama:"Sosis", total:"14 pcs", kemasan:"2 pack", kategori:"Frozen", untuk:"Grill", harga:45000, toko:"Indomaret", checked:false, pic:""},
+      {id:"bun", nama:"Burger Bun", total:"14 pcs", kemasan:"2 pack", kategori:"Roti", untuk:"Burger", harga:40000, toko:"Superindo", checked:false, pic:""},
+      {id:"tortilla", nama:"Tortilla", total:"7 lembar", kemasan:"1 pack", kategori:"Roti", untuk:"Kebab", harga:28000, toko:"Superindo", checked:false, pic:""},
+      {id:"mie", nama:"Mie Instan", total:"7 bungkus", kemasan:"7 pcs", kategori:"Bahan Pokok", untuk:"Mie Laut", harga:25000, toko:"Indomaret", checked:false, pic:""},
+      {id:"selada", nama:"Selada", total:"2 bonggol", kemasan:"-", kategori:"Sayuran", untuk:"Burger + Kebab", harga:18000, toko:"Pasar", checked:false, pic:""},
+      {id:"tomat", nama:"Tomat", total:"6 buah", kemasan:"-", kategori:"Sayuran", untuk:"Burger + Kebab", harga:12000, toko:"Pasar", checked:false, pic:""},
+      {id:"timun", nama:"Timun", total:"3 buah", kemasan:"-", kategori:"Sayuran", untuk:"Kebab", harga:9000, toko:"Pasar", checked:false, pic:""},
+      {id:"bombay", nama:"Bawang Bombay", total:"4 buah", kemasan:"-", kategori:"Sayuran", untuk:"Grill + Burger", harga:18000, toko:"Pasar", checked:false, pic:""},
+      {id:"bwgputih", nama:"Bawang Putih", total:"3 ons", kemasan:"-", kategori:"Saus & Bumbu", untuk:"Semua menu", harga:12000, toko:"Pasar", checked:false, pic:""},
+      {id:"mentega", nama:"Mentega", total:"250 gr", kemasan:"1 pack", kategori:"Dairy", untuk:"Grill", harga:20000, toko:"Indomaret", checked:false, pic:""},
+      {id:"keju", nama:"Keju Slice", total:"14 lembar", kemasan:"1 pack", kategori:"Dairy", untuk:"Burger", harga:28000, toko:"Superindo", checked:false, pic:""},
+      {id:"mayo", nama:"Mayonnaise", total:"500 ml", kemasan:"1 botol", kategori:"Saus & Bumbu", untuk:"Burger + Kebab + Chickuro", harga:28000, toko:"Indomaret", checked:false, pic:""},
+      {id:"bbq", nama:"Saus BBQ", total:"300 ml", kemasan:"1 botol", kategori:"Saus & Bumbu", untuk:"Grill", harga:32000, toko:"Superindo", checked:false, pic:""},
+      {id:"sstomat", nama:"Saus Tomat", total:"340 ml", kemasan:"1 botol", kategori:"Saus & Bumbu", untuk:"Grill + Burger", harga:16000, toko:"Indomaret", checked:false, pic:""},
+      {id:"sambal", nama:"Saus Sambal", total:"340 ml", kemasan:"1 botol", kategori:"Saus & Bumbu", untuk:"Semua menu", harga:16000, toko:"Indomaret", checked:false, pic:""},
+      {id:"tiram", nama:"Saus Tiram", total:"270 ml", kemasan:"1 botol", kategori:"Saus & Bumbu", untuk:"Grill + Chickuro", harga:22000, toko:"Indomaret", checked:false, pic:""},
+      {id:"kecapmanis", nama:"Kecap Manis", total:"275 ml", kemasan:"1 botol", kategori:"Saus & Bumbu", untuk:"Grill + Chickuro", harga:24000, toko:"Indomaret", checked:false, pic:""},
+      {id:"kecapasin", nama:"Kecap Asin", total:"150 ml", kemasan:"1 botol", kategori:"Saus & Bumbu", untuk:"Grill", harga:18000, toko:"Superindo", checked:false, pic:""},
+      {id:"merica", nama:"Merica", total:"1 botol kecil", kemasan:"-", kategori:"Saus & Bumbu", untuk:"Semua menu", harga:8000, toko:"Indomaret", checked:false, pic:""},
+      {id:"garam", nama:"Garam", total:"500 gr", kemasan:"-", kategori:"Saus & Bumbu", untuk:"Semua menu", harga:4000, toko:"Indomaret", checked:false, pic:""},
+      {id:"gula", nama:"Gula", total:"500 gr", kemasan:"-", kategori:"Saus & Bumbu", untuk:"Semua menu", harga:9000, toko:"Indomaret", checked:false, pic:""},
+      {id:"wijen", nama:"Wijen", total:"100 gr", kemasan:"-", kategori:"Saus & Bumbu", untuk:"Grill", harga:15000, toko:"Superindo", checked:false, pic:""},
+      {id:"minyak", nama:"Minyak Goreng", total:"1 L", kemasan:"1 pouch", kategori:"Bahan Pokok", untuk:"Semua menu", harga:20000, toko:"Indomaret", checked:false, pic:""},
+    ],
+    manualCosts: [],
+    prep: {
+      h1: ["Marinasi beef","Marinasi ayam chickuro","Potong sayuran (selada, tomat, timun, bawang)","Siapkan topping burger","Packing cooler box","Bekukan daging & seafood"].map((t,i)=>({id:"h1-"+i, text:t, checked:false, pic:""})),
+      pagi: ["Masak Chickuro Ala-ala","Siapkan minuman","Cuci alat masak"].map((t,i)=>({id:"pagi-"+i, text:t, checked:false, pic:""})),
+      siang: ["Masak Mie Laut Pedas","Panggang ayam untuk kebab","Bungkus kebab"].map((t,i)=>({id:"siang-"+i, text:t, checked:false, pic:""})),
+      malam: ["Panggang Beef Slice","Panggang Sosis","Susun Burger Beef Slice","Bakar marshmallow (opsional)"].map((t,i)=>({id:"malam-"+i, text:t, checked:false, pic:""})),
+    }
+  };
+}
+
+let state = seedState();
+const money = n => "Rp" + Number(n||0).toLocaleString("id-ID");
+const uid = p => p + "-" + Math.random().toString(36).slice(2,8);
+
+function withTimeout(promise, ms){
+  return Promise.race([
+    promise,
+    new Promise((_, reject)=> setTimeout(()=>reject(new Error("storage timeout")), ms))
+  ]);
+}
+async function loadState(){
+  try{
+    const r = await withTimeout(window.storage.get("cottage-state-v3", true), 4000);
+    if(r && r.value){ state = JSON.parse(r.value); }
+  }catch(e){
+    console.warn("Penyimpanan bersama tidak tersedia / lambat, memakai data lokal.", e);
+  }
+  normalizeState();
+}
+function normalizeState(){
+  if(!state.manualCosts) state.manualCosts = [];
+  state.menus.forEach(m=>{ if(m.pic===undefined) m.pic=""; });
+  state.groceries.forEach(g=>{ if(g.pic===undefined) g.pic=""; });
+  state.manualCosts.forEach(c=>{ if(c.pic===undefined) c.pic=""; });
+  ["h1","pagi","siang","malam"].forEach(k=>{
+    state.prep[k].forEach(t=>{ if(t.pic===undefined) t.pic=""; });
+  });
+}
+async function saveState(){
+  try{ await withTimeout(window.storage.set("cottage-state-v3", JSON.stringify(state), true), 4000); }
+  catch(e){ console.warn("Gagal menyimpan ke storage bersama (data tetap tampil lokal).", e); }
+}
+
+function categorySums(){
+  const sums = {};
+  state.groceries.forEach(g=>{ sums[g.kategori] = (sums[g.kategori]||0) + Number(g.harga||0); });
+  return sums;
+}
+function grandTotal(){
+  const catSum = Object.values(categorySums()).reduce((a,b)=>a+b,0);
+  const manualSum = state.manualCosts.reduce((a,c)=>a+Number(c.harga||0),0);
+  return catSum + manualSum;
+}
+
+/* ---------- TABS ---------- */
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ---------- RENDER: HERO STATS ---------- */
+function renderHero(){
+  const totalMenu = state.menus.length;
+  const totalBahan = state.groceries.length;
+  const checkedBahan = state.groceries.filter(g=>g.checked).length;
+  document.getElementById("statRow").innerHTML = `
+    <div class="stat"><div class="v">${totalMenu}</div><div class="k">Menu</div></div>
+    <div class="stat"><div class="v">${totalBahan}</div><div class="k">Bahan (gabungan)</div></div>
+    <div class="stat"><div class="v">${checkedBahan}/${totalBahan}</div><div class="k">Sudah dibeli</div></div>
+    <div class="stat"><div class="v">${money(grandTotal())}</div><div class="k">Total estimasi</div></div>
+  `;
+}
+
+/* ---------- RENDER: DASHBOARD ---------- */
+function renderDashboard(){
+  const totalBahan = state.groceries.length;
+  const checkedBahan = state.groceries.filter(g=>g.checked).length;
+  const prepAll = [...state.prep.h1, ...state.prep.pagi, ...state.prep.siang, ...state.prep.malam];
+  const prepDone = prepAll.filter(t=>t.checked).length;
+  document.getElementById("dashGrid").innerHTML = `
+    <div class="dash-card">
+      <div class="num">${checkedBahan}/${totalBahan}</div>
+      <div class="lbl">Belanja tercentang</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${totalBahan? (checkedBahan/totalBahan*100):0}%"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="num">${prepDone}/${prepAll.length}</div>
+      <div class="lbl">Tugas persiapan selesai</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${prepAll.length? (prepDone/prepAll.length*100):0}%; background:var(--dinner-h);"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="num">${money(grandTotal())}</div>
+      <div class="lbl">Total belanja</div>
+    </div>
+    <div class="dash-card">
+      <div class="num">${money(Math.round(grandTotal()/7))}</div>
+      <div class="lbl">Per orang (7 orang)</div>
+    </div>
+  `;
+  const sums = categorySums();
+  document.getElementById("dashCats").innerHTML = Object.keys(sums).map(k=>{
+    const meta = KAT_META[k] || {color:"#eee", text:"#555", icon:"•"};
+    return `<div class="cat-mini"><span class="tag"><span class="swatch" style="background:${meta.text}"></span>${meta.icon} ${k}</span><span>${money(sums[k])}</span></div>`;
+  }).join("");
+}
+
+/* ---------- RENDER: MEAL PLAN ---------- */
+function renderMealPlan(){
+  const wrap = document.getElementById("mealSlots");
+  wrap.innerHTML = "";
+  ["breakfast","lunch","dinner"].forEach(sess=>{
+    const items = state.menus.filter(m=>m.session===sess);
+    const slot = document.createElement("div");
+    slot.className = "slot " + sess;
+    slot.innerHTML = `<div class="slot-head"><span>${sess==="breakfast"?"🍳":sess==="lunch"?"🍜":"🔥"} ${SESSION_LABEL[sess]}</span><span>${items.length} menu</span></div>`;
+    if(items.length===0){
+      const e = document.createElement("div");
+      e.className = "empty"; e.style.margin="10px 14px"; e.textContent = "Belum ada menu.";
+      slot.appendChild(e);
+    }
+    items.forEach(m=>{
+      const card = document.createElement("div");
+      card.className = "menu-card";
+      card.innerHTML = `
+        <div class="top">
+          <div>
+            <div class="nm">${m.nama}</div>
+            <span class="porsi">Porsi: ${m.porsi} orang</span>
+          </div>
+          <div class="actions">
+            ${m.link ? `<a class="link-btn" href="${m.link}" target="_blank">Resep</a>` : ""}
+            <button class="del-btn" data-del-menu="${m.id}" title="Hapus">✕</button>
+          </div>
+        </div>
+        ${m.bahan && m.bahan.length ? `<div class="bahan-tags">${m.bahan.map(b=>`<span class="tagchip">${b}</span>`).join("")}</div>` : ""}
+        <div class="pic-wrap"><span class="pic-label">👤 PIC masak</span><input class="pic-input" data-pic-menu="${m.id}" value="${m.pic||""}" placeholder="nama"></div>
+      `;
+      slot.appendChild(card);
+    });
+    wrap.appendChild(slot);
+  });
+  wrap.querySelectorAll("[data-del-menu]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      state.menus = state.menus.filter(m=>m.id !== btn.dataset.delMenu);
+      renderAll(); saveState();
+    });
+  });
+  wrap.querySelectorAll("[data-pic-menu]").forEach(inp=>{
+    inp.addEventListener("change", async ()=>{
+      const item = state.menus.find(x=>x.id===inp.dataset.picMenu);
+      if(item){ item.pic = inp.value.trim(); renderDashboard(); saveState(); }
+    });
+  });
+}
+async function addMenu(){
+  const session = document.getElementById("mp-session").value;
+  const nama = document.getElementById("mp-nama").value.trim();
+  const porsi = document.getElementById("mp-porsi").value.trim() || "7";
+  const link = document.getElementById("mp-link").value.trim();
+  const bahanRaw = document.getElementById("mp-bahan").value.trim();
+  const pic = document.getElementById("mp-pic").value.trim();
+  if(!nama) return;
+  const bahan = bahanRaw ? bahanRaw.split(",").map(s=>s.trim()).filter(Boolean) : [];
+  state.menus.push({id:uid("m"), session, nama, porsi, link, bahan, done:false, pic});
+  ["mp-nama","mp-porsi","mp-link","mp-bahan","mp-pic"].forEach(id=>document.getElementById(id).value="");
+  renderAll(); saveState();
+}
+
+/* ---------- RENDER: GROCERIES ---------- */
+function populateFilters(){
+  const kSel = document.getElementById("filterKategoriG");
+  const tSel = document.getElementById("filterTokoG");
+  const tSel2 = document.getElementById("filterTokoOnly");
+  [kSel].forEach(s=>{ while(s.options.length>1) s.remove(1); });
+  [tSel, tSel2].forEach(s=>{ while(s.options.length>1) s.remove(1); });
+  const cats = [...new Set(state.groceries.map(g=>g.kategori))];
+  cats.forEach(c=>{ const o=document.createElement("option"); o.value=c; o.textContent=c; kSel.appendChild(o); });
+  const tokos = [...new Set(state.groceries.map(g=>g.toko))];
+  tokos.forEach(t=>{
+    const o1=document.createElement("option"); o1.value=t; o1.textContent=t; tSel.appendChild(o1);
+    const o2=document.createElement("option"); o2.value=t; o2.textContent=t; tSel2.appendChild(o2);
+  });
+}
+
+function renderGroceries(){
+  const kf = document.getElementById("filterKategoriG").value;
+  const tf = document.getElementById("filterTokoG").value;
+  const body = document.getElementById("groceryBody");
+  body.innerHTML = "";
+  let list = state.groceries.filter(g => (kf==="all"||g.kategori===kf) && (tf==="all"||g.toko===tf));
+  let done = 0;
+  list.forEach(g=>{
+    if(g.checked) done++;
+    const meta = KAT_META[g.kategori] || {color:"#eee", text:"#555", icon:"•"};
+    const tr = document.createElement("tr");
+    tr.className = g.checked ? "checked" : "";
+    tr.innerHTML = `
+      <td class="nochk"><input type="checkbox" class="chk" data-gid="${g.id}" ${g.checked?"checked":""}></td>
+      <td><b>${g.nama}</b></td>
+      <td>${g.total}</td>
+      <td>${g.kemasan}</td>
+      <td><span class="kat-chip" style="background:${meta.color};color:${meta.text}">${meta.icon} ${g.kategori}</span></td>
+      <td>${g.untuk}</td>
+      <td class="harga-cell">${money(g.harga)}</td>
+      <td>${g.toko}</td>
+      <td class="nochk"><input class="pic-input" data-pic-g="${g.id}" value="${g.pic||""}" placeholder="nama"></td>
+    `;
+    body.appendChild(tr);
+  });
+  document.getElementById("progGrocery").textContent = `${done}/${list.length} dibeli`;
+  body.querySelectorAll(".chk").forEach(cb=>{
+    cb.addEventListener("change", async ()=>{
+      const item = state.groceries.find(x=>x.id===cb.dataset.gid);
+      if(item){ item.checked = cb.checked; renderAll(); saveState(); }
+    });
+  });
+  body.querySelectorAll("[data-pic-g]").forEach(inp=>{
+    inp.addEventListener("change", async ()=>{
+      const item = state.groceries.find(x=>x.id===inp.dataset.picG);
+      if(item){ item.pic = inp.value.trim(); renderByToko(); saveState(); }
+    });
+  });
+}
+async function addBahan(){
+  const nama = document.getElementById("g-nama").value.trim();
+  if(!nama) return;
+  const total = document.getElementById("g-total").value.trim() || "-";
+  const kemasan = document.getElementById("g-kemasan").value.trim() || "-";
+  const kategori = document.getElementById("g-kategori").value;
+  const untuk = document.getElementById("g-untuk").value.trim() || "-";
+  const harga = Number(document.getElementById("g-harga").value) || 0;
+  const toko = document.getElementById("g-toko").value;
+  const pic = document.getElementById("g-pic").value.trim();
+  state.groceries.push({id:uid("g"), nama, total, kemasan, kategori, untuk, harga, toko, checked:false, pic});
+  ["g-nama","g-total","g-kemasan","g-untuk","g-harga","g-pic"].forEach(id=>document.getElementById(id).value="");
+  renderAll(); saveState();
+}
+
+/* ---------- RENDER: PER TOKO ---------- */
+function renderByToko(){
+  const filter = document.getElementById("filterTokoOnly").value;
+  const wrap = document.getElementById("tokoGroups");
+  wrap.innerHTML = "";
+  const tokos = [...new Set(state.groceries.map(g=>g.toko))].filter(t=> filter==="all" || t===filter);
+  tokos.forEach(toko=>{
+    const items = state.groceries.filter(g=>g.toko===toko);
+    const box = document.createElement("div");
+    box.className = "panel";
+    box.style.marginBottom = "12px";
+    const doneCount = items.filter(i=>i.checked).length;
+    box.innerHTML = `<h2>🏪 ${toko} <span style="font-weight:400;font-size:12px;color:var(--sub)">(${doneCount}/${items.length})</span></h2>`;
+    items.forEach(g=>{
+      const row = document.createElement("div");
+      row.className = "tl-item" + (g.checked ? " checked" : "");
+      row.innerHTML = `<input type="checkbox" class="chk" data-gid2="${g.id}" ${g.checked?"checked":""}><label style="flex:1;">${g.nama} <span style="color:var(--sub);font-size:11.5px;">— ${g.total} · ${money(g.harga)}</span></label><input class="pic-input" data-pic-g2="${g.id}" value="${g.pic||""}" placeholder="PIC">`;
+      box.appendChild(row);
+    });
+    wrap.appendChild(box);
+  });
+  wrap.querySelectorAll("[data-gid2]").forEach(cb=>{
+    cb.addEventListener("change", async ()=>{
+      const item = state.groceries.find(x=>x.id===cb.dataset.gid2);
+      if(item){ item.checked = cb.checked; renderAll(); saveState(); }
+    });
+  });
+  wrap.querySelectorAll("[data-pic-g2]").forEach(inp=>{
+    inp.addEventListener("change", async ()=>{
+      const item = state.groceries.find(x=>x.id===inp.dataset.picG2);
+      if(item){ item.pic = inp.value.trim(); renderGroceries(); saveState(); }
+    });
+  });
+}
+
+/* ---------- RENDER: BIAYA ---------- */
+function renderBiaya(){
+  const sums = categorySums();
+  const listEl = document.getElementById("costList");
+  listEl.innerHTML = "";
+  Object.keys(sums).forEach(k=>{
+    const meta = KAT_META[k] || {color:"#eee", text:"#555", icon:"•"};
+    const row = document.createElement("div");
+    row.className = "cost-row";
+    row.innerHTML = `<span class="k">${meta.icon} ${k}</span><span class="v">${money(sums[k])}</span>`;
+    listEl.appendChild(row);
+  });
+  state.manualCosts.forEach(c=>{
+    const row = document.createElement("div");
+    row.className = "cost-row";
+    row.innerHTML = `<span class="k">➕ ${c.nama} ${c.pic ? `<span style="font-size:10.5px;font-weight:400;opacity:.75;">· PIC: ${c.pic}</span>`:""}</span><span class="v">${money(c.harga)}</span>`;
+    listEl.appendChild(row);
+  });
+  document.getElementById("costTotal").textContent = money(grandTotal());
+  document.getElementById("costPerOrang").innerHTML = `≈ ${money(Math.round(grandTotal()/7))} / orang (7 orang)<div class="formula-note">=SUM(semua kategori + biaya manual)/7</div>`;
+}
+async function addManualCost(){
+  const nama = document.getElementById("c-nama").value.trim();
+  const harga = Number(document.getElementById("c-harga").value) || 0;
+  const pic = document.getElementById("c-pic").value.trim();
+  if(!nama) return;
+  state.manualCosts.push({id:uid("c"), nama, harga, pic});
+  document.getElementById("c-nama").value=""; document.getElementById("c-harga").value=""; document.getElementById("c-pic").value="";
+  renderAll(); saveState();
+}
+
+/* ---------- RENDER: TIMELINE ---------- */
+function renderTLGroup(containerId, arr){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = "";
+  if(arr.length===0){ wrap.innerHTML = `<div class="empty" style="margin:8px 16px;">Belum ada tugas.</div>`; }
+  arr.forEach(t=>{
+    const row = document.createElement("div");
+    row.className = "tl-item" + (t.checked ? " checked" : "");
+    row.innerHTML = `<input type="checkbox" class="chk" data-tid="${t.id}" ${t.checked?"checked":""}><label style="flex:1;">${t.text}</label><input class="pic-input" data-pic-t="${t.id}" value="${t.pic||""}" placeholder="PIC">`;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll(".chk").forEach(cb=>{
+    cb.addEventListener("change", async ()=>{
+      for(const key of ["h1","pagi","siang","malam"]){
+        const item = state.prep[key].find(x=>x.id===cb.dataset.tid);
+        if(item){ item.checked = cb.checked; break; }
+      }
+      renderAll(); saveState();
+    });
+  });
+  wrap.querySelectorAll("[data-pic-t]").forEach(inp=>{
+    inp.addEventListener("change", async ()=>{
+      for(const key of ["h1","pagi","siang","malam"]){
+        const item = state.prep[key].find(x=>x.id===inp.dataset.picT);
+        if(item){ item.pic = inp.value.trim(); break; }
+      }
+      renderDashboard(); saveState();
+    });
+  });
+}
+function renderTimeline(){
+  renderTLGroup("tlH1", state.prep.h1);
+  renderTLGroup("tlPagi", state.prep.pagi);
+  renderTLGroup("tlSiang", state.prep.siang);
+  renderTLGroup("tlMalam", state.prep.malam);
+}
+async function addTask(which){
+  const input = document.getElementById("tl-"+which+"-input");
+  const picInput = document.getElementById("tl-"+which+"-pic");
+  const text = input.value.trim();
+  if(!text) return;
+  const pic = picInput.value.trim();
+  state.prep[which].push({id:uid(which), text, checked:false, pic});
+  input.value = ""; picInput.value = "";
+  renderAll(); saveState();
+}
+
+/* ---------- RENDER: REKAP PIC ---------- */
+function renderRekapPic(){
+  const map = {};
+  function bucket(name){
+    const key = name && name.trim() ? name.trim() : TANPA_PIC;
+    if(!map[key]) map[key] = {masak:[], beli:[], prep:[], biaya:[]};
+    return map[key];
+  }
+  state.menus.forEach(m=> bucket(m.pic).masak.push(m));
+  state.groceries.forEach(g=> bucket(g.pic).beli.push(g));
+  state.manualCosts.forEach(c=> bucket(c.pic).biaya.push(c));
+  ["h1","pagi","siang","malam"].forEach(key=>{
+    state.prep[key].forEach(t=> bucket(t.pic).prep.push(t));
+  });
+
+  const names = Object.keys(map).sort((a,b)=> a===TANPA_PIC ? 1 : b===TANPA_PIC ? -1 : a.localeCompare(b));
+  const wrap = document.getElementById("rekapWrap");
+  if(names.length===0){ wrap.innerHTML = `<div class="empty">Belum ada data.</div>`; return; }
+
+  wrap.innerHTML = names.map(name=>{
+    const d = map[name];
+    const belanjaTotal = d.beli.reduce((a,g)=>a+Number(g.harga||0),0) + d.biaya.reduce((a,c)=>a+Number(c.harga||0),0);
+    const totalTugas = d.masak.length + d.beli.length + d.prep.length + d.biaya.length;
+    const isKosong = name === TANPA_PIC;
+    return `
+    <div class="pic-card">
+      <div class="pic-name">${isKosong ? "❓" : "👤"} ${name}</div>
+      <div class="pic-sub">${totalTugas} total tugas · tanggung jawab belanja ${money(belanjaTotal)}</div>
+
+      ${d.masak.length ? `<div class="pic-section-title">🍳 Masak (${d.masak.length})</div>` + d.masak.map(m=>`<div class="pic-list-item"><span>${m.nama} <span style="color:var(--sub);font-size:11px;">(${SESSION_LABEL[m.session]})</span></span></div>`).join("") : ""}
+
+      ${d.beli.length ? `<div class="pic-section-title">🛒 Beli bahan (${d.beli.length})</div>` + d.beli.map(g=>`<div class="pic-list-item"><span>${g.nama} — ${money(g.harga)}</span><span class="${g.checked?'done':'pending'}">${g.checked?'✓ dibeli':'belum'}</span></div>`).join("") : ""}
+
+      ${d.prep.length ? `<div class="pic-section-title">📅 Persiapan (${d.prep.length})</div>` + d.prep.map(t=>`<div class="pic-list-item"><span>${t.text}</span><span class="${t.checked?'done':'pending'}">${t.checked?'✓ selesai':'belum'}</span></div>`).join("") : ""}
+
+      ${d.biaya.length ? `<div class="pic-section-title">💰 Biaya manual (${d.biaya.length})</div>` + d.biaya.map(c=>`<div class="pic-list-item"><span>${c.nama}</span><span>${money(c.harga)}</span></div>`).join("") : ""}
+    </div>`;
+  }).join("");
+}
+
+/* ---------- MAIN RENDER ---------- */
+function renderAll(){
+  renderHero();
+  renderDashboard();
+  renderMealPlan();
+  populateFilters();
+  renderGroceries();
+  renderByToko();
+  renderBiaya();
+  renderTimeline();
+  renderRekapPic();
+}
+
+document.getElementById("filterKategoriG").addEventListener("change", renderGroceries);
+document.getElementById("filterTokoG").addEventListener("change", renderGroceries);
+document.getElementById("filterTokoOnly").addEventListener("change", renderByToko);
+
+normalizeState();
+renderAll(); // tampil langsung dengan data lokal, tidak menunggu storage
+
+(async function init(){
+  await loadState();
+  renderAll(); // update lagi kalau ada data tersimpan dari sesi/orang lain
+})();
+</script>
+</body>
+</html>
